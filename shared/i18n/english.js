@@ -11,7 +11,7 @@ export const en = {
   skip: "Skip to the main part of the page", back_home: "Home", nav_home: "Home", nav_help: "Help",
   demo_bar: "Demo: the answers here are examples. They were not written by the AI, and the citation check knows only a few sample cases.",
   home_h: "What do you need help with?", home_p: "Pick one. We will walk you through it, one step at a time.",
-  card_papers_t: "I got court papers", card_papers_d: "Find out what they say and the date of your court hearing.",
+  card_papers_t: "I got a notice from the court", card_papers_d: "Like a notice of claim or a summons. Find out what it says and the date of your hearing.",
   card_form_t: "I want to check a form before I file it", card_form_d: "Look for parts that are blank or missing.",
   card_clerk_t: "The clerk sent my filing back", card_clerk_d: "See what needs fixing and the last day to fix it.",
   card_help_t: "I just have a question", card_help_d: "Short answers, and free help from real people.",

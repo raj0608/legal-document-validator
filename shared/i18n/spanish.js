@@ -11,7 +11,7 @@ export const es = {
   skip: "Saltar a la parte principal de la página", back_home: "Inicio", nav_home: "Inicio", nav_help: "Ayuda",
   demo_bar: "Demostración: las respuestas son ejemplos. No las escribió la IA, y la revisión de citas solo conoce unos pocos casos de ejemplo.",
   home_h: "¿Con qué necesita ayuda?", home_p: "Elija una opción. Lo guiaremos paso a paso.",
-  card_papers_t: "Recibí papeles del tribunal", card_papers_d: "Sepa qué dicen y la fecha de su audiencia en el tribunal.",
+  card_papers_t: "Recibí un aviso del tribunal", card_papers_d: "Como un aviso de demanda (notice of claim) o una citación. Sepa qué dice y la fecha de su audiencia.",
   card_form_t: "Quiero revisar un formulario antes de presentarlo", card_form_d: "Busque partes en blanco o faltantes.",
   card_clerk_t: "La secretaría me devolvió mi documento", card_clerk_d: "Vea qué hay que corregir y cuál es el último día para hacerlo.",
   card_help_t: "Solo tengo una pregunta", card_help_d: "Respuestas cortas y ayuda gratuita de personas reales.",
