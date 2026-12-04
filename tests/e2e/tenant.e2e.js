@@ -9,7 +9,17 @@ import { SAMPLE, FILING_SAMPLE } from "../../shared/sample-papers.js";
 let site, browser;
 before(async () => { site = await startSite(); browser = await launch(); });
 after(async () => { await browser.close(); await site.close(); });
-const open = async (hash = "#home") => { const ctx = await browser.newContext({ viewport: { width: 1100, height: 900 } }); const page = await ctx.newPage(); const w = watch(page); await page.goto(site.base + "/" + hash); return { page, w, ctx }; };
+// The sample paper's hearing is on November 24, 2026, and a date that has passed is not added to My dates by itself. So the page's
+// clock is set to two weeks before it: the tests read the same on any day they run.
+const PAGE_DAY = new Date("2026-11-10T10:00:00");
+const open = async (hash = "#home") => {
+  const ctx = await browser.newContext({ viewport: { width: 1100, height: 900 } });
+  const page = await ctx.newPage();
+  await page.clock.setFixedTime(PAGE_DAY);
+  const w = watch(page);
+  await page.goto(site.base + "/" + hash);
+  return { page, w, ctx };
+};
 
 test("Home shows the four things a person comes for, the switch between sides, and no errors", async () => {
   const { page, w, ctx } = await open();
