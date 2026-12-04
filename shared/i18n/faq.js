@@ -41,7 +41,7 @@ export const FAQ = [
          es: "Desde el 1 de julio de 2025, algunos casos de desalojo se sellan automáticamente, por ejemplo cuando el caso se desestima o el inquilino gana. Otros pueden sellarse pidiéndolo al tribunal." },
     src: ["seal"] },
   { q: { en: "Where can I get free help?", es: "¿Dónde puedo conseguir ayuda gratis?" },
-    a: { en: "Indiana Legal Help has guides and forms. Indiana Legal Services gives free legal help to people who qualify. You can also call 2-1-1 for local programs.",
-         es: "Indiana Legal Help tiene guías y formularios. Indiana Legal Services da ayuda legal gratuita a personas que califican. También puede llamar al 2-1-1 para programas locales." },
+    a: { en: "Indiana Legal Help has guides and forms. Indiana Legal Services gives free legal help to people who qualify. You can also call 2-1-1 for local help with rent, utility bills, food, and shelter.",
+         es: "Indiana Legal Help tiene guías y formularios. Indiana Legal Services da ayuda legal gratuita a personas que califican. También puede llamar al 2-1-1 para ayuda local con la renta, las facturas de servicios, comida y refugio." },
     src: ["ilh", "ils"] }
 ];

@@ -84,7 +84,7 @@ export const es = {
   blanks_none: "No se encontraron líneas ni casillas vacías en este formulario.",
   err_json: "La respuesta llegó con un formato equivocado. Vuelva a intentarlo.",
   truncated: "Esta respuesta se cortó. Haga una pregunta más corta.",
-  help_h: "Ayuda gratuita", help_211: "Llame al 2-1-1 para programas locales", help_mycase: "Busque su caso en MyCase",
+  help_h: "Ayuda gratuita", help_211: "Llame al 2-1-1 para ayuda local con la renta, las facturas de servicios, comida y refugio", help_mycase: "Busque su caso en MyCase",
   check_h: "Revisar mi formulario",
   check_p: "Encuentre partes en blanco o faltantes antes de presentar, o entienda un documento que la secretaría le devolvió, para que esté bien desde la primera vez. Esta herramienta muestra lo que piden los formularios y avisos. No escribe las respuestas por usted.",
   mode_form: "Un formulario que llené", mode_clerk: "Me devolvieron mi documento",

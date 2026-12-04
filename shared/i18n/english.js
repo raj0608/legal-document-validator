@@ -84,7 +84,7 @@ export const en = {
   blanks_none: "No empty lines or boxes were found in this form.",
   err_json: "The answer came back in the wrong shape. Try again.",
   truncated: "This answer was cut short. Ask a smaller question.",
-  help_h: "Free help", help_211: "Call 2-1-1 for local programs", help_mycase: "Look up your case on MyCase",
+  help_h: "Free help", help_211: "Call 2-1-1 for local help with rent, utility bills, food, and shelter", help_mycase: "Look up your case on MyCase",
   check_h: "Check my form",
   check_p: "Find blank or missing parts before you file, or understand a filing the clerk sent back, so it’s right the first time. This tool shows what forms and notices ask for. It doesn’t write answers for you.",
   mode_form: "A form I filled in", mode_clerk: "My filing came back",
