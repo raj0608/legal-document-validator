@@ -21,7 +21,7 @@ const MORNING = [
   ["Pine Ridge Rentals LLC", "B. Johnson", true, "done", 35, { landlordHere: true, advised: true, outcome: "default" }],
   ["Elm Court Homes LLC", "C. Nguyen", true, "hearing", 3, { tenantHere: true, landlordHere: true, advised: true }],
   ["Maple Row Properties LLC", "D. Smith", true, "ready", 11, { tenantHere: true, landlordHere: true }],
-  ["Cedar Park Apartments LLC", "E. Williams", false, "ready", 4, { tenantHere: true, landlordHere: true }],
+  ["Cedar Park Apartments LLC", "E. Williams", false, "ready", 14, { tenantHere: true, landlordHere: true }], // in line first, but no lawyer
   ["Birch Lane Rentals LLC", "F. Brown", true, "talking", 12, { tenantHere: true, landlordHere: true, with: "lawyer" }],
   ["Willow Creek Homes LLC", "G. Davis", true, "talking", 20, { tenantHere: true, landlordHere: true, with: "mediator" }],
   ["Oak Street Apartments LLC", "H. Martinez", true, "talking", 6, { tenantHere: true, landlordHere: true, with: "legal_aid" }],
