@@ -21,16 +21,23 @@ export function findDeadline(text) {
   }
   if (!n) return null;
   const dateLabel = /\bdate\s*:\s*/i.exec(text);
-  let base = null;
+  let base = null, baseTime = "";
   const dates = findDates(text);
-  if (dateLabel) { const after = findDates(text.slice(dateLabel.index, dateLabel.index + 60)); if (after.length) base = after[0].date; }
-  if (!base && dates.length) base = dates[0].date;
+  if (dateLabel) { const after = findDates(text.slice(dateLabel.index, dateLabel.index + 60)); if (after.length) ({ date: base, time: baseTime } = after[0]); }
+  if (!base && dates.length) ({ date: base, time: baseTime } = dates[0]);
   if (!base) return { n, unit, kind, quote, date: null };
-  let date;
-  if (unit === "hours") date = addDays(base, Math.ceil(n / 24));
+  let date, time = "";
+  // Hours run from a moment, so they end at a time of day. With the notice's time ("November 2, 2026 at 2:15 p.m."), the end is that time
+  // n hours later. Without it the end is not known exactly: the date is the last day it could fall on, and `time` stays empty.
+  if (unit === "hours" && baseTime) {
+    const [h, mi] = baseTime.split(":").map(Number);
+    const end = new Date(base.getFullYear(), base.getMonth(), base.getDate(), h + n, mi);
+    date = new Date(end.getFullYear(), end.getMonth(), end.getDate());
+    time = String(end.getHours()).padStart(2, "0") + ":" + String(end.getMinutes()).padStart(2, "0");
+  } else if (unit === "hours") date = addDays(base, Math.ceil(n / 24));
   else if (kind === "business" || kind === "court") date = addBusinessDays(base, n);
   else date = addDays(base, n);
   // `skipped`: the court holidays that were left out of a business-day count
   const skipped = (kind === "business" || kind === "court") && unit !== "hours" ? holidaysBetween(addDays(base, 1), date) : [];
-  return { n, unit, kind, quote, date, base, skipped };
+  return { n, unit, kind, quote, date, base, skipped, time };
 }
