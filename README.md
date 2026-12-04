@@ -207,7 +207,7 @@ The switch at the top of every page goes between the two sides: **For tenants** 
 
 ### Hearing day (`#court/hearings`)
 
-The morning docket as a live board: **Not here yet**, **Here**, **Talking** (with the landlord’s lawyer, a mediator or legal aid), **Ready** and **Done**, with who is before the judge now and who is next in line. A change on one screen shows on every open screen at once (server-sent events, the way the AI’s answers stream). The judge records the pre-eviction diversion advisement, which Odyssey logs as its own event, and the outcome. A 90-day pause moves the case to the next page. For each finished case the clerk gets a drafted docket entry, and a dismissed case also gets a drafted sealing order.
+The morning docket as a live board: **Not here yet**, **Here**, **Talking** (with the landlord’s lawyer, a mediator or legal aid), **Ready** and **Done**, with who is before the judge now and who is next in line. Cases with a lawyer go first in each lane and in the line for the judge, since many courts call them first; each screen can switch to docket order, and **Find a case** narrows a long docket by name or cause number. A change on one screen shows on every open screen at once (server-sent events, the way the AI’s answers stream). The judge records the pre-eviction diversion advisement, which Odyssey logs as its own event, and the outcome. A 90-day pause moves the case to the next page. For each finished case the clerk gets a drafted docket entry, and a dismissed case also gets a drafted sealing order.
 
 ### 90-day pauses (`#court/diversion`)
 
