@@ -56,8 +56,11 @@ function clearAll() {
   $("smsTo").value = "";
   $("smsList").textContent = "";
   $("extraNames").value = "";
+  state.boardFind = "";
+  $("boardFind").value = "";
   state.dates = { notice: "", days: 15, served: "", hearing: "", time: "", place: "", cure: "", fromPaper: false };
   renderDates();
+  renderHearings();
 }
 
 // ---------- Start ----------

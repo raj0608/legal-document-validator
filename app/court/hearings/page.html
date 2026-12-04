@@ -11,6 +11,19 @@
       <p id="boardDay" class="small"></p>
       <p id="boardDown" class="warn" hidden data-i18n="live_down"></p>
       <div id="boardNow" class="board-now"></div>
+      <div class="board-tools" role="search" aria-labelledby="boardToolsH"><h2 id="boardToolsH" class="sr" data-i18n="board_tools_label">Find and order cases</h2>
+        <div class="field"><label for="boardOrder" data-i18n="board_order_label">Order of cases</label>
+          <select id="boardOrder">
+            <option value="lawyers" data-i18n="order_lawyers">Cases with a lawyer first</option>
+            <option value="docket" data-i18n="order_docket">Docket order</option>
+          </select>
+        </div>
+        <div class="field"><label for="boardFind" data-i18n="board_find_label">Find a case</label>
+          <input id="boardFind" type="search" autocomplete="off" data-i18n-ph="board_find_ph">
+        </div>
+        <p class="small board-order-note" data-i18n="board_order_note"></p>
+        <p id="boardFound" class="small" aria-live="polite"></p>
+      </div>
       <div id="boardLanes" class="lanes"></div>
       <p class="board-foot"><button id="boardReset" class="btn ghost" type="button" data-i18n="board_reset">Start the sample over</button></p>
       <!-- include: /app/court/hearings/components/case-dialog.html -->

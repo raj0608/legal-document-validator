@@ -403,5 +403,16 @@ export const es = {
   now_next_h: "Siguiente en la fila",
   now_next_none: "Nadie está listo para el juez todavía.",
   act_end: "Terminar la pausa…",
-  end_h: "Terminar la pausa"
+  end_h: "Terminar la pausa",
+  board_tools_label: "Buscar y ordenar casos",
+  board_order_label: "Orden de los casos",
+  order_lawyers: "Primero los casos con abogado",
+  order_docket: "Orden de la lista de casos",
+  board_order_note: "Muchos tribunales llaman primero los casos con abogado, para que los abogados, y los clientes que les pagan, no tengan que esperar.",
+  board_find_label: "Buscar un caso",
+  board_find_ph: "Nombre o número de causa",
+  board_found: "{n} de {total} casos coinciden.",
+  board_found_none: "Ningún caso coincide.",
+  tag_lawyer: "Abogado",
+  tag_lawyer_sr: "El arrendador tiene un abogado aquí."
 };

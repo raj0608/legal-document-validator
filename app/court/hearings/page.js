@@ -54,6 +54,9 @@ export function initHearings() {
   initCaseDialog();
   onCourtChange(renderHearings);
   for (const id of ["boardNow", "boardLanes", "caseDialog"]) $(id).addEventListener("click", onClick);
+  $("boardOrder").value = state.boardOrder;
+  $("boardOrder").addEventListener("change", () => { state.boardOrder = $("boardOrder").value === "docket" ? "docket" : "lawyers"; renderHearings(); });
+  $("boardFind").addEventListener("input", () => { state.boardFind = $("boardFind").value; redrawKeepingFocus($("boardLanes"), drawLanes); });
   $("boardReset").addEventListener("click", async () => {
     try { setCourt(await courtChange("reset", {})); toast(t("board_reset_done")); } catch (e) { toast(t("live_error")); }
   });

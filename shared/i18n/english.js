@@ -403,5 +403,16 @@ export const en = {
   now_next_h: "Next in line",
   now_next_none: "Nobody is ready for the judge yet.",
   act_end: "End the pause…",
-  end_h: "End the pause"
+  end_h: "End the pause",
+  board_tools_label: "Find and order cases",
+  board_order_label: "Order of cases",
+  order_lawyers: "Cases with a lawyer first",
+  order_docket: "Docket order",
+  board_order_note: "Many courts call cases with a lawyer first, so lawyers, and the clients who pay them, are not kept waiting.",
+  board_find_label: "Find a case",
+  board_find_ph: "Name or cause number",
+  board_found: "{n} of {total} cases match.",
+  board_found_none: "No case matches.",
+  tag_lawyer: "Lawyer",
+  tag_lawyer_sr: "The landlord has a lawyer here."
 };
