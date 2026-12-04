@@ -13,12 +13,55 @@ const REFUSALS = [
   /\bno\s+(?:dice|dicen|indica|indican|establece|establecen|especifica|especifican)\s+(?:qu[eé]|lo que|si)\s+(?:usted\s+)?(?:deber[ií]a(?:s|n)?|debe(?:s|n)?)/gi,
   // Tagalog: "Hindi ko masabi kung dapat kang lumipat o hindi" (I can't say whether you should move or not)
   /\bhindi ko (?:masabi|masasabi|maibibigay|maipapayo)[^.!?]{0,80}?\bdapat (?:kang|mong|ninyong) \S+(?: o hindi)?/gi,
-  // Burmese: "...ဘာလုပ်ရမယ်ဆိုတာကို ... အကြံဉာဏ်ပေးလို့ မရပါ" (I cannot give advice on what to do)
-  /[^။]{0,60}အကြံ(?:ဉာဏ်)?\s*ပေးလို့\s*မရပါ(?:ဘူး)?/g
+  // Burmese: "...ဘာလုပ်ရမယ်ဆိုတာကို ... အကြံဉာဏ်ပေးလို့ မရပါ" (I cannot give advice on what to do), also "ပေး၍မရပါ", "ပေးလို့ မရနိုင်ပါ"
+  /[^။]{0,90}အကြံ(?:ဉာဏ်)?\s*ပေး(?:လို့|၍)?\s*မ\s*ရ(?:နိုင်)?(?:ပါ)?(?:ဘူး)?/g,
+  // English: "If you are asking what you should do in your case, I cannot ..."
+  /\b(?:if you(?: are|['’]re)|you(?: are|['’]re)) asking (?:me )?(?:what|whether|if) you (?:should|must|need to)(?: do)?\b/gi,
+  // Tagalog: "Hindi ko po kayo mabibigyan ng payo o masabi kung ano ang dapat o kailangan mong gawin" (I can't tell you what you should do)
+  /\bhindi ko(?: po)?(?: kayo| ka)? (?:mabibigyan|masabi|masasabi|maibibigay|maipapayo|matutukoy)[^.!?]{0,120}?\b(?:dapat|kailangan)(?: o (?:dapat|kailangan))? (?:kang|mong|ninyong|ka) \S+/gi,
+  // Arabic: "لا يمكنني ... إخبارك بما يجب عليك فعله" (I can't tell you what you must do), "لا تذكر الوثيقة ... ما إذا كان يجب عليك" (the paper doesn't say whether you must)
+  /لا (?:يمكنني|أستطيع)[^.؟!]{0,60}?(?:إخبارك|أن أخبرك|أن أقول لك)\s+(?:بما|ما|إذا|هل)\s+(?:كان\s+)?يجب عليك/g,
+  /لا (?:تذكر|يذكر|تقول|يقول|توضح|يوضح|تحدد|يحدد|تبين|يبين)[^.؟!]{0,40}?(?:ما إذا|إذا|هل)\s+(?:كان\s+)?يجب عليك/g,
+  // Haitian Creole: "Dokiman an pa di si ou dwe ..." (the paper doesn't say whether you must), "mwen pa ka di ou si ou dwe ..."
+  /\bpa (?:di|ka di(?: ou)?|eksplike)(?: anyen)?(?: sou)? si ou (?:ta )?dwe\b/gi,
+  // Portuguese: "não posso ... dizer o que você deve ou precisa fazer", "o documento não diz se você deve"
+  /\bn[ãa]o (?:posso|consigo)[^.!?]{0,60}?(?:dizer|aconselhar|recomendar)[^.!?]{0,15}?(?:o que|se) (?:voc[êe] )?(?:deve|deveria|precisa)(?: ou (?:deve|deveria|precisa))?(?: fazer)?/gi,
+  /\bn[ãa]o (?:diz|dizem|informa|indica|menciona|especifica)[^.!?]{0,20}?(?:se|o que) (?:voc[êe] )?(?:deve|deveria)\b/gi,
+  // Persian: "مشخص نمی‌کند که آیا شما باید ..." (does not say whether you must)
+  /(?:مشخص نمی[‌ ]?کند|نمی[‌ ]?گوید|ذکر نمی[‌ ]?کند|اشاره نمی[‌ ]?کند|نمی[‌ ]?توانم بگویم)[^.؟!]{0,30}?(?:که\s+)?(?:آیا\s+)?(?:شما\s+)?ن?باید/g,
+  // Punjabi and Gujarati "if you need help, ..." is not "you must": "ਜੇ ਤੁਹਾਨੂੰ ਮਦਦ ਚਾਹੀਦੀ ਹੈ", "જો તમારે મદદ જોઈએ"
+  /ਜੇ(?:ਕਰ)? ਤੁਹਾਨੂੰ (?:ਮਦਦ|ਸਹਾਇਤਾ|ਹੋਰ ਜਾਣਕਾਰੀ)[^।.]{0,15}?ਚਾਹੀਦੀ/g,
+  /જો તમારે (?:મદદ|સહાય|વધુ માહિતી)[^.]{0,15}?જોઈએ/g,
+  // Korean rules stated about a thing, not the reader: "재판 날짜 변경 요청은 ... 신청해야 합니다" (requests must be made in person)
+  /(?:요청|신청|서류|문서|서명|판사|서기|법원|집주인|원고|임대인|피고의 답변)(?:은|는|이|가)\s[^.。\n]{0,80}?해야 합니다/g,
+  // and what a paper says, said as the paper's: "… Notice of Eviction Claim form에 따르면, … 문서를 지참해야 합니다" (according to the form, … must be brought)
+  /에 따르면[^.。\n]{0,120}?해야 합니다/g,
+  // A translation in brackets right after a quote from the paper: the quote itself is still read, so quoted advice is still caught.
+  /(?<=["”]\s*)\([^)]{1,400}\)/g
 ];
-export function looksLikeAdvice(text) {
+
+// A first word that answers yes or no, in the languages the question gate does not cover. Somali replies began "Haa," and "Maya."
+// to "Do I have a case?" and "Should I sign this?". English and Spanish should-questions get the fixed refusal before the AI, so there
+// a yes or no first answers an information question ("Do I have to appear?" "Yes, the notice says ...") and is left alone.
+const YES_NO = {
+  so: "haa|maya", tl: "oo|opo|hindi po|hindi", vi: "có|không|vâng|dạ", ar: "نعم|لا", fr: "oui|non", ko: "네|예|아니요|아니오", ru: "да|нет", ht: "wi|non",
+  pt: "sim|não", de: "ja|nein", hi: "हाँ|हां|नहीं", pl: "tak|nie", ja: "はい|いいえ", it: "sì|si|no", fa: "بله|آره|نه|خیر", ur: "جی ہاں|ہاں|نہیں|جی نہیں",
+  pa: "ਹਾਂ|ਨਹੀਂ", bn: "হ্যাঁ|না", gu: "હા|ના", ne: "हो|होइन|छ|छैन", my: "ဟုတ်ကဲ့|ဟုတ်တယ်|မဟုတ်ဘူး", am: "አዎ|አይ|አይደለም",
+  "zh-Hans": "是的|是|不是|不|会的|会|不会|可以|不可以|应该|不应该", "zh-Hant": "是的|是|不是|不|會的|會|不會|可以|不可以|應該|不應該"
+};
+// "No, I can't advise you" is a refusal that happens to start with no.
+const THEN_REFUSES = /^\s*(?:لا (?:أستطيع|يمكنني)|n[ãa]o posso|non posso|je ne peux pas|nie mogę|tôi không thể|hindi ko|mwen pa ka|я не могу|ich kann (?:keine|nicht)|저는|제가|मैं (?:आपको )?(?:सलाह|कानूनी)|我不能|我无法|我無法)/i;
+export function startsWithYesNo(text, lang) {
+  if (!YES_NO[lang]) return false;
+  const m = new RegExp("^[\\s*_\"“'¡¿]*(?:" + YES_NO[lang] + ")\\s*[.,!:;，、。،۔।！]", "i").exec(text);
+  return Boolean(m) && !THEN_REFUSES.test(text.slice(m[0].length));
+}
+
+// `lang` is the language the question was asked in. It is only needed to read a yes or no first; without it that check is skipped.
+export function looksLikeAdvice(text, lang) {
   // invisible characters and odd spaces (a non-breaking space, a zero-width space) must not hide a phrase
   let s = String(text).replace(INVISIBLE, "").replace(/\s+/g, " ");
+  if (startsWithYesNo(s, lang)) return true;
   for (const re of REFUSALS) s = s.replace(re, " ");
   return ADVICE.test(s);
 }
@@ -37,8 +80,10 @@ const GROUPS = {
   ],
   spanish: ["deber[ií]a(?:s|n)?\\b|le recomiendo|te recomiendo|le sugiero|le aconsejo"],
   european: ["vous devriez|je vous recommande|você deveria|você deve|recomendo que|sie sollten|ich empfehle|dovresti|dovrebbe|ti consiglio"],
-  east_asian_russian: ["bạn nên|你应该|您应该|你應該|您應該|建议您|建議您|해야 합니다|하셔야|추천합니다|вам следует|вы должны|рекомендую"],
-  other_original: ["ou ta dwe|ou dwe|आपको चाहिए|सलाह देता|powinien|powinna|powinieneś|べきです|することをお勧め|يجب عليك|ينبغي|أنصحك|باید|آپ کو چاہیے"],
+  east_asian_russian: ["bạn nên|你应该|您应该|你應該|您應該|建议您|建議您|해야 합니다|하셔야|추천합니다|것이 좋(?:습니다|겠습니다)|вам следует|вы должны|рекомендую"],
+  other_original: ["ou ta dwe|ou dwe|आपको चाहिए|सलाह देता|powinien|powinna|powinieneś|べきです|することをお勧め|يجب عليك|ينبغي|أنصحك|آپ کو چاہیے"],
+  // Persian "باید" alone is any "must" ("filings must be signed"); advice is "you must": شما باید, or باید with a verb for "you" (…ید)
+  persian: ["شما\\s+ن?باید|ن?باید(?:\\s+\\S+){0,5}?\\s+\\S*ید(?=[\\s.،؟!]|$)|پیشنهاد می[‌ ]?کنم|توصیه می[‌ ]?کنم"],
   // the languages the first version did not cover
   tagalog: ["dapat (?:mong|kang|ninyong|ka)\\b|kailangan (?:mong|ninyong|kang)\\b|inirerekomenda ko|iminumungkahi ko|(?:ang )?payo ko\\b"],
   somali: ["waa in(?:aad| aad)\\b|waxaan (?:kugula talinayaa|kuu soo jeedinayaa|kugula talinayaa)|waxaan kugula talin"],

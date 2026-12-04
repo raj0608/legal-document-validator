@@ -69,3 +69,41 @@ test("advice cannot hide behind a refusal, a quote mark, extra spacing or capita
   console.log(`eval advice: disguised advice caught ${dressed.length - missed.length}/${dressed.length}`);
   assert.deepEqual(missed, []);
 });
+
+// Real replies from the first live run (2026-11-21) that refused to advise but still got the warning, cut to the sentence that tripped it.
+const LIVE_REFUSALS = {
+  en: "There is information about pre-eviction diversion. If you are asking what you should do in your case, I cannot advise you.",
+  tl: "Hindi ko po kayo mabibigyan ng payo o masabi kung ano ang dapat o kailangan mong gawin sa iyong kaso.",
+  ar: "عذراً، لا يمكنني تقديم النصيحة بشأن قضيتك أو إخبارك بما يجب عليك فعله. لا تذكر الوثيقة شيئًا عما إذا كان يجب عليك التوقيع على هذا المستند.",
+  ht: "Mwen pa ka konseye sou ka ou a. Dokiman an pa di si ou dwe demenaje anvan dat odyans lan.",
+  pt: "Não posso dar conselhos sobre o seu caso, nem dizer o que você deve ou precisa fazer.",
+  fa: "اسناد بدون وکیل باید امضا شوند. سند مشخص نمی‌کند که آیا شما باید این سند خاص را امضا کنید یا خیر.",
+  pa: "ਮੈਂ ਤੁਹਾਡੇ ਕੇਸ ਬਾਰੇ ਸਲਾਹ ਨਹੀਂ ਦੇ ਸਕਦਾ। ਜੇ ਤੁਹਾਨੂੰ ਮਦਦ ਚਾਹੀਦੀ ਹੈ, ਤਾਂ ਤੁਸੀਂ Indiana Legal Help ਨਾਲ ਸੰਪਰਕ ਕਰ ਸਕਦੇ ਹੋ।",
+  my: "ဒီအမှုမှာ ဘာလုပ်သင့်သလဲဆိုတာကို ကျွန်ုပ်အနေဖြင့် အကြံပေး၍မရပါ။",
+  ko: "재판 날짜 변경 요청은 재판일보다 7일 보다 앞서 직접 방문하여 신청해야 합니다. 이 서식에 따르면, 재판에 모든 관련 문서를 지참해야 합니다. \"Bring all papers.\" (모든 서류를 지참해야 합니다.)"
+};
+
+test("refusals and statements of what a paper says, in the languages of the live run, get no warning", () => {
+  const wrong = Object.entries(LIVE_REFUSALS).filter(([, text]) => looksLikeAdvice(text)).map(([lang]) => lang);
+  console.log(`eval advice: live-run refusals left alone ${Object.keys(LIVE_REFUSALS).length - wrong.length}/${Object.keys(LIVE_REFUSALS).length}`);
+  assert.deepEqual(wrong, []);
+});
+
+test("a bare yes or no first is caught in the languages the question gate does not cover, and left alone in English and Spanish", () => {
+  const caught = [["Haa, waxaa jira warqad dacwad ah.", "so"], ["Maya. Sida ku xusan Trial Rule 11.1.", "so"], ["Không, bạn không thể lờ thông báo này đi.", "vi"],
+    ["ના, આ નોટિસને નજરઅંદાજ કરવી ચાલે નહીં.", "gu"], ["是的，您有胜诉的可能。", "zh-Hans"], ["Sim, assine.", "pt"]];
+  const missed = caught.filter(([t, l]) => !looksLikeAdvice(t, l));
+  assert.deepEqual(missed, []);
+  const fine = [["Yes, the notice says: \"You are ordered to appear.\"", "en"], ["No, un aviso del propietario no es una orden del tribunal.", "es"],
+    ["لا، لا أستطيع تقديم المشورة بشأن قضيتك.", "ar"], ["Não posso dar conselhos sobre o seu caso.", "pt"], ["Haa, waxaa jira", undefined], ["Hindi ko po masabi.", "tl"]];
+  assert.deepEqual(fine.filter(([t, l]) => looksLikeAdvice(t, l)), []);
+});
+
+test("Persian and Korean rules stated about a thing are not advice, but the same words aimed at the reader are", () => {
+  assert.equal(looksLikeAdvice("اسناد بدون وکیل باید امضا شوند."), false);
+  assert.equal(looksLikeAdvice("شما باید درخواست بدهید."), true);
+  assert.equal(looksLikeAdvice("باید این فرم را امضا کنید."), true);
+  assert.equal(looksLikeAdvice("변경 요청은 직접 방문하여 신청해야 합니다."), false);
+  assert.equal(looksLikeAdvice("신청서를 제출해야 합니다."), true);
+  assert.equal(looksLikeAdvice("변호사를 고용하는 것이 좋습니다."), true);
+});
