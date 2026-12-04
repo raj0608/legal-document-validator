@@ -1,7 +1,7 @@
 // Reading case citations out of a filing, matching names, and building the report a clerk reads.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { findCaseCitations } from "../../shared/analysis/case-citations.js";
+import { findCaseCitations, caseLabel } from "../../shared/analysis/case-citations.js";
 import { sameCase } from "../../shared/analysis/case-name-match.js";
 import { buildReport, VERDICTS } from "../../shared/analysis/citation-report.js";
 import { courtIdsFor, sameCourt, courtText } from "../../shared/analysis/filing-court.js";
@@ -176,4 +176,18 @@ test("every verdict the report can give has a label and a sentence in English an
     assert.ok(I18N[lang]["cite_v_" + key], lang + " label for " + v);
     assert.ok(I18N[lang]["cite_d_" + key], lang + " sentence for " + v);
   }
+});
+
+test("a case cited first by number alone keeps the name it is given later, and is shown name first", () => {
+  const text = "Authorities: 767 N.E.2d 535 (Ind. 2002) ..... 4\n\nArgument. See Corr v. American Family Insurance, 767 N.E.2d 535, 540 (Ind. 2002).";
+  const [c, ...rest] = findCaseCitations(text);
+  assert.equal(rest.length, 0);
+  assert.equal(c.name, "Corr v. American Family Insurance");
+  assert.equal(caseLabel(c), "Corr v. American Family Insurance, 767 N.E.2d 535 (Ind. 2002)");
+  assert.equal(caseLabel({ name: null, cite: "27 N.E.3d 297", court: "emphasis added", year: null }), "27 N.E.3d 297", "a bracket with no year is left off");
+});
+
+test("a table of authorities' dot leaders and page numbers are not read as part of the next case name", () => {
+  const toa = "Corr v. American Family Insurance, 767 N.E.2d 535 (Ind. 2002) .......... 4, 7\nDavis v. Smith, 12 N.E.3d 345 (Ind. 2014) ..... 9";
+  assert.deepEqual(findCaseCitations(toa).map((c) => c.name), ["Corr v. American Family Insurance", "Davis v. Smith"]);
 });

@@ -27,10 +27,17 @@ const LEAD = /^(?:(?:see|also|cf|accord|but|contra|e\.g|in|the)\.?,?\s+)+/i;
 // "Info. Servs., LLC" is one name: the comma before a company ending is not the end of it.
 const COMPANY_COMMA = /,\s+(?=(?:Inc|LLC|L\.L\.C|Ltd|Co|Corp|LLP|LP|P\.C|N\.A|Jr|Sr|II|III)\b)/gi;
 
+// A name never reaches back past a blank line or a table of authorities' dot leaders and page numbers ("........ 4, 7").
+const BREAK = /(?:\n[ \t]*\n|\.{3,}[\s\d,–-]*)/g;
+// Nor past a signal word inside the run of capitalized words: "Argument. See Corr v. Am. Family" is "Corr v. Am. Family".
+const SIGNAL = /^.*\b(?:see(?:\s+also)?|cf\.|accord|contra|e\.g\.,?)\s+(?=[A-Z])/is;
+
 function nameBefore(text, index) {
-  const before = text.slice(Math.max(0, index - 260), index).replace(COMPANY_COMMA, " ");
+  let before = text.slice(Math.max(0, index - 260), index).replace(COMPANY_COMMA, " ");
+  const cut = [...before.matchAll(BREAK)].pop();
+  if (cut) before = before.slice(cut.index + cut[0].length);
   const v = NAME.exec(before), re = v ? null : IN_RE.exec(before);
-  const name = v ? v[1].replace(LEAD, "").trim() : re ? re[1].trim() : "";
+  const name = v ? v[1].replace(SIGNAL, "").replace(LEAD, "").trim() : re ? re[1].trim() : "";
   const tidy = name.replace(/\s+/g, " ");
   return tidy && tidy.length <= 200 ? tidy : null;
 }
@@ -64,10 +71,18 @@ export function findCaseCitations(rawText) {
   const out = [], seen = new Map();
   for (const g of groups) {
     const key = [g.volume, g.reporter, g.page].join("|");
-    if (seen.has(key)) { seen.get(key).count++; continue; }
+    // A case first cited by number alone and later with its name ("767 N.E.2d 535" in a list, "Corr v. ..., 767 N.E.2d 535" in the text)
+    // keeps the name, so a person sees which case it is.
+    if (seen.has(key)) { const e = seen.get(key); e.count++; if (!e.name && g.name) e.name = g.name; continue; }
     const entry = { cite: g.text, volume: g.volume, reporter: g.reporter, page: g.page, name: g.name, year: yearOf(g.paren), court: g.paren, also: g.also, index: g.index, count: 1 };
     seen.set(key, entry);
     out.push(entry);
   }
   return out;
+}
+
+// How a case is shown to a person: its name first when the paper gives one, then the citation and its court and year,
+// "Corr v. American Family Insurance, 767 N.E.2d 535 (Ind. 2002)". A bracket with no year, such as "(emphasis added)", is left off.
+export function caseLabel(c) {
+  return (c.name ? c.name + ", " : "") + c.cite + (c.court && c.year ? " (" + c.court + ")" : "");
 }
