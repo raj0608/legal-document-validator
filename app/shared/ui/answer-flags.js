@@ -10,7 +10,8 @@ export function addDateFlag(container, text, paperText) {
   if (extra.length) container.appendChild(el("p", "warn flag", t("date_flag", { x: extra.join(", ") })));
 }
 
-// Replies are shown as they are. A reply with should/must-style words gets a warning under it.
-export function addAdviceFlag(container, text) {
-  if (looksLikeAdvice(text)) container.appendChild(el("p", "warn flag", t("advice_flag")));
+// Replies are shown as they are. A reply with should/must-style words gets a warning under it. A chat answer passes the language
+// it was asked in, so a bare yes or no first is caught in the languages the question gate does not cover.
+export function addAdviceFlag(container, text, lang) {
+  if (looksLikeAdvice(text, lang)) container.appendChild(el("p", "warn flag", t("advice_flag")));
 }

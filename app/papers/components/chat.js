@@ -74,7 +74,7 @@ export async function ask(question) {
     }, { signal: ctl.signal, onText: ({ text }) => { body.innerHTML = answerHtml(text, back); } });
     body.innerHTML = answerHtml(res.text, back);
     state.turns.push({ role: "assistant", content: res.text });
-    addAdviceFlag(li, res.text);
+    addAdviceFlag(li, res.text, state.lang);
     addDateFlag(li, res.text, state.papers && state.papers.raw);
     if (res.truncated) li.appendChild(el("p", "small", t("truncated")));
   } catch (e) {
