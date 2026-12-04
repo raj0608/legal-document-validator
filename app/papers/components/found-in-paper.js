@@ -6,6 +6,7 @@ import { fmtDate, fmtTime } from "/app/shared/lib/date-format.js";
 import { toast } from "/app/shared/ui/toast.js";
 import { findDates } from "/shared/analysis/paper-dates.js";
 import { findCites } from "/shared/analysis/citations.js";
+import { findCaseCitations, caseLabel } from "/shared/analysis/case-citations.js";
 import { toISO, dayDiff } from "/shared/dates/date-math.js";
 import { renderDates } from "/app/dates/page.js";
 
@@ -51,13 +52,18 @@ export function renderFound() {
   });
   const cl = $("foundCites");
   cl.textContent = "";
-  const cites = findCites(d.raw);
-  if (!cites.length) cl.appendChild(el("li", null, t("cites_none")));
-  cites.forEach((c) => {
+  // Laws and rules come from findCites. Cases come from findCaseCitations, which reads the case name through PDF noise: a person
+  // knows a case by its name ("Corr v. American Family Insurance"), not by its number.
+  const laws = findCites(d.raw).filter((c) => c.kind !== "kind_case");
+  const cases = findCaseCitations(d.raw);
+  if (!laws.length && !cases.length) cl.appendChild(el("li", null, t("cites_none")));
+  const row = (label, kind, linkText, url) => {
     const li = el("li");
-    const a = el("a", null, c.kind === "kind_case" ? t("search_case") : t("open_source"));
-    a.href = c.url; a.target = "_blank"; a.rel = "noopener";
-    li.append(el("span", "cite-text", c.label), el("span", "badge", t("not_checked")), el("span", "ctx", t(c.kind)), a);
+    const a = el("a", null, linkText);
+    a.href = url; a.target = "_blank"; a.rel = "noopener";
+    li.append(el("span", "cite-text", label), el("span", "badge", t("not_checked")), el("span", "ctx", t(kind)), a);
     cl.appendChild(li);
-  });
+  };
+  laws.forEach((c) => row(c.label, c.kind, t("open_source"), c.url));
+  cases.forEach((c) => row(caseLabel(c), "kind_case", t("search_case"), "https://www.courtlistener.com/?q=" + encodeURIComponent('"' + c.cite + '"')));
 }
