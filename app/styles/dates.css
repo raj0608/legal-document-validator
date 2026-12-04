@@ -1,4 +1,5 @@
 /* Date cards and fields, the timeline, button rows and the reminder preview. */
+.visit-note { max-width: 62ch; margin: 0 0 1rem; padding: 0.6rem 0.9rem; border-inline-start: 4px solid var(--line); color: var(--muted); }
 .hearing { background: var(--mist); border-inline-start: 6px solid var(--navy); border-radius: var(--radius-sm); padding: 1.1rem 1.25rem; margin: 1rem 0 1.5rem; }
 .hearing .label { font-weight: 700; color: var(--muted); }
 .hearing .big { font-family: var(--font-head); font-size: 2rem; line-height: 1.2; font-weight: 700; margin: 0.3rem 0; color: var(--heading); }
