@@ -116,6 +116,8 @@ export const en = {
   hol_newyear: "New Year’s Day", hol_mlk: "Martin Luther King, Jr. Day", hol_goodfriday: "Good Friday", hol_primary: "Primary Election Day",
   hol_memorial: "Memorial Day", hol_independence: "Independence Day", hol_labor: "Labor Day", hol_columbus: "Columbus Day",
   hol_general: "General Election Day", hol_veterans: "Veterans Day", hol_thanksgiving: "Thanksgiving Day", hol_christmas: "Christmas Day",
+  fixby_hours: "This deadline is counted in hours from the time on the notice, so it ends at a time of day, not at the end of the day.",
+  fixby_hours_unknown: "This deadline is counted in hours ({n}), but the notice shows no time it was sent. So the exact end isn’t known, and it may come earlier in the day than the date suggests. The clerk can say when it ends.",
   fixby_none: "No deadline was found in this notice. Check the notice itself or ask the clerk.",
   deadline_quote: "The notice says:", recheck_btn: "Check my fixed form",
   dates_h: "Your important dates",

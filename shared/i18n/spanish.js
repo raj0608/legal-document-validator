@@ -116,6 +116,8 @@ export const es = {
   hol_newyear: "Año Nuevo", hol_mlk: "Día de Martin Luther King, Jr.", hol_goodfriday: "Viernes Santo", hol_primary: "Día de elecciones primarias",
   hol_memorial: "Día de los Caídos (Memorial Day)", hol_independence: "Día de la Independencia", hol_labor: "Día del Trabajo", hol_columbus: "Día de Cristóbal Colón",
   hol_general: "Día de elecciones generales", hol_veterans: "Día de los Veteranos", hol_thanksgiving: "Día de Acción de Gracias", hol_christmas: "Navidad",
+  fixby_hours: "Este plazo se cuenta en horas desde la hora del aviso, así que termina a una hora del día, no al final del día.",
+  fixby_hours_unknown: "Este plazo se cuenta en horas ({n}), pero el aviso no muestra la hora en que se envió. Por eso no se sabe exactamente cuándo termina, y puede ser más temprano en el día de lo que sugiere la fecha. El secretario puede decir cuándo termina.",
   fixby_none: "No se encontró un plazo en este aviso. Revise el aviso o pregunte en la secretaría.",
   deadline_quote: "El aviso dice:", recheck_btn: "Revisar mi formulario corregido",
   dates_h: "Sus fechas importantes",
