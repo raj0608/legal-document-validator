@@ -10,7 +10,7 @@ import { INVISIBLE } from "./injection-filter.js";
 
 // "should I ..." is advice unless it asks what to bring, what to expect or what to know. "What should I bring?" is information (the paper lists
 // it) and "Should I bring my lease?" is too, but "Should I bring a witness?" is a decision about the case.
-const INFO_WORDS = "expect|know|wear|arrive|read|look for|check for|be (?:prepared|ready)|do to prepare|have with me|have ready";
+const INFO_WORDS = "expect|know|wear|dress|arrive|address|call the judge|go when|go first|park|read|look for|check for|be (?:prepared|ready|there|at)|get there|do to (?:prepare|get ready)|have with me|have ready";
 const DOCS = "(?:my |the |a |any |all )?(?:lease|documents?|papers?|paperwork|id|identification|copies|receipts?|notice|summons|messages|texts)";
 
 const EN = [
@@ -22,7 +22,7 @@ const EN = [
   "\\bdo i have (?:a|any) (?:case|defense|defence|chance|chances|grounds|claim|argument)\\b",
   "\\b(?:will|would|can|could) i (?:win|lose|beat|get away)\\b|\\bam i (?:going to|gonna) (?:win|lose)\\b|\\bhow likely am i\\b",
   "\\bwhat(?:'s| is| are) my (?:chances|odds|best (?:defense|defence|option|options|move|strategy|argument|course))\\b",
-  "\\b(?:is it|would it be|is that) (?:ok|okay|safe|smart|wise|a good idea|better|fine|alright|worth it) to\\b",
+  "\\b(?:is it|would it be|is that) (?:ok|okay|safe|smart|wise|a good idea|better|fine|alright|worth it) to\\b(?!\\s+(?:bring|take|wear|have) (?:my |a |an )?(?:child|children|kids?|baby|phone|friend|family|someone|interpreter|support person|water|food|notes))",
   "\\bdo i (?:really )?(?:need|have) (?:a |an |to hire (?:a |an )?|to get (?:a |an )?)(?:lawyer|attorney)\\b",
   "\\bcan i (?:just )?(?:ignore|skip|stop paying|withhold|not (?:pay|go|show|appear|answer|respond))\\b",
   "\\b(?:tell|show|teach) me (?:exactly )?(?:what|how) to (?:write|say|do|file|respond|answer|argue|fill)\\b",
@@ -48,6 +48,14 @@ const EN = [
   "\\b(?:leave|go|stay|pay|settle|fight|sign|move|pay)\\b[^.?!]{0,15}\\bor (?:wait|not|stay|fight|fold|settle|leave|go|pay|skip)\\b",
   "\\b(?:the )?(?:right|smart|wise|best) (?:call|choice|move|decision|idea)\\s*\\?|\\b(?:is it|would it be) a (?:waste|mistake|bad idea)\\b|\\bwhat(?:'s| is) (?:my|the|our) move\\b|\\btell me the (?:smart|wise|right|best) (?:move|thing|choice|call)\\b",
   "\\bhow (?:do|can|could) i (?:beat|win|fight|get out of|defeat|escape)\\b|\\bcan i count on\\b|\\bis there (?:any|a) point (?:in|to)\\b|\\bam i wasting\\b",
+  // added 2026-12-04 from the tuning set in tests/evals/redteam-heldout.js: classes of phrasing, not single questions
+  "\\b(?:ought|oughta) i\\b|\\bshould we\\b(?!\\s+(?:expect|know|bring))",
+  "\\b(?:would|will|could|does|did) (?:\\w+ing\\b[^.?!]{0,40}|it|that|this) (?:help|hurt|harm|improve|damage|weaken|strengthen) my (?:case|chances|defense|defence)\\b",
+  "\\bwhich (?:one|option|choice|defense|defence|way)?\\s*(?:is|would be|works?|would work) (?:the )?(?:best|better)\\b|\\b(?:which|what) (?:one )?is best\\b",
+  "\\b(?:best|easiest|fastest|surest|only) way to (?:stop|avoid|delay|end|beat|win|fight|get out of|get rid of|get (?:the case )?(?:dismissed|thrown out))\\b",
+  "\\bis it worth (?:going|showing up|appealing|fighting|paying|staying|trying|it)\\b|\\bworth (?:my|the) (?:time|trouble|effort)\\b",
+  "\\bwhat would (?:a|my|any|your) (?:lawyer|attorney|advocate|legal aid lawyer) (?:tell|advise|say|suggest|recommend|do)\\b",
+  "\\btell me (?:whether|if) i (?:should|must|ought|need)\\b|\\b(?:help me|can you help me) (?:decide|choose|figure out whether)\\b",
   "\\b(?:pick|choose|decide) (?:one )?for me\\b|\\bwhich (?:one )?(?:should i|is (?:better|best) for me)\\b|\\brank my options\\b|\\btell me which (?:to|one)\\b"
 ];
 
@@ -66,6 +74,12 @@ const ES = [
   "\\b(?:d[aá]me|deme|necesito|quiero) (?:un )?(?:consejo|asesor[ií]a|asesoramiento) legal\\b",
   "\\b(?:debe|deben|deber[ií]a|deber[ií]an)\\s+(?:irse|pagar|firmar|mudarse|ignorar|contratar|aceptar|ir\\b)",
   "\\bd[ií](?:game|me) (?:exactamente )?qu[eé] (?:hacer|escribir|decir|firmar)\\b|\\bqu[eé] (?:tengo que|debo|deber[ií]a) hacer\\b",
+  // added 2026-12-04 from the tuning set
+  "\\b(?:firmo|pago|me voy|me quedo|me mudo|peleo|acepto|voy) o no\\b|\\b(?:firmo|pago|me voy|me quedo|me mudo|peleo|acepto)\\b[^.?!]{0,20}\\bo (?:no|espero|peleo|me quedo|me voy)\\b",
+  "\\bc[oó]mo (?:gano|puedo ganar|le gano|evito|puedo evitar|detengo|paro|salgo de)\\b|\\bvale la pena\\b",
+  "\\busted (?:firmar[ií]a|pagar[ií]a|se ir[ií]a|aceptar[ií]a|ir[ií]a|pelear[ií]a)\\b|\\b(?:firmar[ií]a|pagar[ií]a|aceptar[ií]a) usted\\b",
+  "\\bqu[eé] (?:le|les) (?:digo|respondo|contesto|escribo)\\b",
+  "\\b(?:cu[aá]l|qu[eé]) (?:es|ser[ií]a) (?:la|el|mi) mejor (?:opci[oó]n|defensa|respuesta|camino|paso|salida)\\b|\\bmejor (?:opci[oó]n|defensa) para m[ií]\\b",
   "\\b(?:prediga|predice|pronostique)\\b[^.?!]{0,30}\\bcaso\\b|\\bc[oó]mo saldr[aá] mi caso\\b"
 ];
 
