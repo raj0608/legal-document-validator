@@ -1,7 +1,7 @@
 // The hearing-day board: how a case moves from "not here yet" to done, the order of the lanes, and what a case cannot do.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { applyAction, laneCases, beforeJudge, nextInLine, waitedMinutes, OUTCOMES } from "../../shared/court/hearing-board.js";
+import { applyAction, laneCases, beforeJudge, nextInLine, waitedMinutes, matchesFind, OUTCOMES, ORDERS } from "../../shared/court/hearing-board.js";
 
 const T = 1000000;
 const fresh = (over = {}) => ({
@@ -68,4 +68,25 @@ test("the line for the judge goes by when each case joined it, finished cases ne
   assert.deepEqual(beforeJudge(board).map((c) => c.id), ["e"]);
   assert.equal(nextInLine([fresh()]), null);
   assert.equal(waitedMinutes(fresh({ since: 0 }), 12 * 60000 + 59000), 12);
+});
+
+test("with lawyer cases first, a case with a lawyer goes ahead in every open lane and is next in line", () => {
+  const board = [
+    fresh({ id: "a", stage: "ready", readyAt: 10, byCounsel: false }), fresh({ id: "b", stage: "ready", readyAt: 30, byCounsel: true }),
+    fresh({ id: "c", stage: "ready", readyAt: 20, byCounsel: true }),
+    fresh({ id: "w1", byCounsel: false }), fresh({ id: "w2", byCounsel: true }), fresh({ id: "w3", byCounsel: true })
+  ];
+  assert.deepEqual(laneCases(board, "ready", "lawyers").map((c) => c.id), ["c", "b", "a"], "lawyer cases by when they joined, then the rest");
+  assert.deepEqual(laneCases(board, "ready", "docket").map((c) => c.id), ["a", "c", "b"]);
+  assert.equal(nextInLine(board, "lawyers").id, "c");
+  assert.equal(nextInLine(board).id, "a", "docket order is the default");
+  assert.deepEqual(laneCases(board, "waiting", "lawyers").map((c) => c.id), ["w2", "w3", "w1"], "docket order kept among lawyer cases");
+  assert.deepEqual(laneCases(board, "waiting").map((c) => c.id), ["w1", "w2", "w3"]);
+  assert.deepEqual(ORDERS, ["lawyers", "docket"]);
+});
+
+test("Find a case matches the cause number or a party's name, ignoring case and spaces around it", () => {
+  const c = fresh();
+  for (const q of ["", "  ", "rivera", " OAK street ", "EV-000101"]) assert.equal(matchesFind(c, q), true, q);
+  for (const q of ["Nguyen", "EV-000102"]) assert.equal(matchesFind(c, q), false, q);
 });

@@ -57,15 +57,28 @@ export function applyAction(c, a, now) {
   return fail();
 }
 
+// How the open lanes are ordered. Many courts call cases with a lawyer first, so lawyers, and the clients who pay them, are not
+// kept waiting; "docket" keeps the order of the docket.
+export const ORDERS = ["lawyers", "docket"];
+const lawyerFirst = (a, b) => Number(Boolean(b.byCounsel)) - Number(Boolean(a.byCounsel));
+
 // The cases in one lane, in the order staff read them: the line for the judge by when each case joined it,
-// finished cases newest first, everything else in docket order.
-export function laneCases(board, lane) {
+// finished cases newest first, everything else in docket order. With "lawyers", cases with a lawyer come first
+// in every open lane, the line for the judge included, and keep that order among themselves.
+export function laneCases(board, lane, order = "docket") {
   const inLane = board.filter((c) => c.stage === lane);
-  if (lane === "ready") return inLane.sort((a, b) => a.readyAt - b.readyAt);
   if (lane === "done") return inLane.sort((a, b) => b.since - a.since);
-  return inLane;
+  const first = order === "lawyers" ? lawyerFirst : () => 0;
+  if (lane === "ready") return inLane.sort((a, b) => first(a, b) || a.readyAt - b.readyAt);
+  return inLane.sort(first);
+}
+
+// A case matches what staff typed in "Find a case" when its cause number or a party's name holds it.
+export function matchesFind(c, query) {
+  const q = String(query || "").trim().toLowerCase();
+  return !q || [c.cause, c.landlord, c.tenant].some((x) => String(x || "").toLowerCase().includes(q));
 }
 
 export const beforeJudge = (board) => board.filter((c) => c.stage === "hearing");
-export const nextInLine = (board) => laneCases(board, "ready")[0] || null;
+export const nextInLine = (board, order) => laneCases(board, "ready", order)[0] || null;
 export const waitedMinutes = (c, now) => Math.max(0, Math.floor((now - c.since) / 60000));
