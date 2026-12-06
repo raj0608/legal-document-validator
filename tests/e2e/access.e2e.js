@@ -95,7 +95,15 @@ test("the keyboard: the first stop is the skip link, it works, and every stop sh
   await page.keyboard.press("Tab");
   assert.match(await page.evaluate(() => document.activeElement.className + " " + document.activeElement.textContent), /skip|Skip to the main/);
   await page.keyboard.press("Enter");
+  await page.waitForTimeout(150); // a hashchange, if the link caused one, has run by now
   assert.equal(await page.evaluate(() => document.activeElement.id), "main");
+  // On any other screen too, the skip link moves focus and leaves the person where they were, not on Home.
+  await page.goto(site.base + "/#dates");
+  await page.reload(); // from "/" the goto only changed the hash; a fresh load makes the skip link the first stop again
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(150);
+  assert.deepEqual(await page.evaluate(() => [document.activeElement.id, location.hash, document.body.dataset.view]), ["main", "#dates", "dates"]);
   await page.goto(site.base + "/");
   const stops = [];
   for (let i = 0; i < 25; i++) {
