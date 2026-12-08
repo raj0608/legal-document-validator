@@ -33,6 +33,14 @@ test("Home shows the four things a person comes for, the switch between sides, a
   assert.deepEqual(w.problems, []);
   await ctx.close();
 });
+
+test("“three (3) business days” shows the (3) as written, not as the font's circled 3", async () => {
+  const { page, ctx } = await open();
+  await page.evaluate(() => document.fonts.ready);
+  const [whole, parts] = await page.evaluate(() => {
+    const width = (text) => { const s = document.createElement("span"); s.textContent = text; document.querySelector("main").appendChild(s); const x = s.getBoundingClientRect().width; s.remove(); return x; };
+    return [width("(3)"), width("(") + width("3") + width(")")];
+  });
   assert.ok(whole > parts * 0.9, `"(3)" is ${whole.toFixed(1)}px wide, its three characters ${parts.toFixed(1)}px`);
   await ctx.close();
 });
