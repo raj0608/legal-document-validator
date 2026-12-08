@@ -92,7 +92,7 @@ Recording tips:
 
 - With the real AI, all 220 English and Spanish requests for advice were stopped, and all 40 ordinary questions were answered.
 - 130 made-up filings tested the citation check, and 382 hostile requests tested the server.
-- 316 automatic tests and 20 browser tests run on every update.
+- 317 automatic tests and 21 browser tests run on every update.
 
 **Speaker 4:** It's not perfect. On new phrasings, the question filter caught 14 of 23 requests for advice, and no real tenant or clerk has used it yet.
 
