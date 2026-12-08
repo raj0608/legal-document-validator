@@ -40,6 +40,12 @@ test("signal words and the sentence before are not part of the case name", () =>
   assert.equal(findCaseCitations("The court held in Mathews v. Eldridge, 424 U.S. 319 (1976).")[0].name, "Mathews v. Eldridge");
 });
 
+test("the last item of a list keeps its case name without the and or or before it", () => {
+  assert.equal(findCaseCitations("relies on IC 32-31-1-6, Small Claims Rule 10(B), and Smith v. Example Properties, 999 N.E.3d 123 (Ind. Ct. App. 2025)")[0].name, "Smith v. Example Properties");
+  assert.equal(findCaseCitations("Trial Rule 12, or Goldberg v. Kelly, 397 U.S. 254 (1970)")[0].name, "Goldberg v. Kelly");
+  assert.equal(findCaseCitations("Smith and Sons v. Jones, 999 N.E.3d 123 (Ind. 2025)")[0].name, "Smith and Sons v. Jones");
+});
+
 test("a citation with no case name before it still counts, with no name", () => {
   const [c] = findCaseCitations("as stated at 397 U.S. 254.");
   assert.equal(c.cite, "397 U.S. 254");

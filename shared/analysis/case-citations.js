@@ -23,7 +23,7 @@ const CAP = String.raw`[A-Z][\w'’&./\-]*`;
 // the second party may be a list ("Eby v. York-Division, Borg-Warner")
 const NAME = new RegExp(String.raw`(${WORD}(?:\s+${WORD})*?\s+v\.\s+${WORD}(?:\s+${WORD}|,\s+(?:and\s+)?${CAP})*)[\s,]*$`);
 const IN_RE = new RegExp(String.raw`((?:In\s+re|In\s+the\s+Matter\s+of|Matter\s+of|Ex\s+parte)\s+${WORD}(?:\s+${WORD}){0,12})[\s,]*$`, "i");
-const LEAD = /^(?:(?:see|also|cf|accord|but|contra|e\.g|in|the)\.?,?\s+)+/i;
+const LEAD = /^(?:(?:see|also|cf|accord|but|contra|e\.g|in|the|and|or)\.?,?\s+)+/i;
 // "Info. Servs., LLC" is one name: the comma before a company ending is not the end of it.
 const COMPANY_COMMA = /,\s+(?=(?:Inc|LLC|L\.L\.C|Ltd|Co|Corp|LLP|LP|P\.C|N\.A|Jr|Sr|II|III)\b)/gi;
 
