@@ -33,6 +33,9 @@ test("Home shows the four things a person comes for, the switch between sides, a
   assert.deepEqual(w.problems, []);
   await ctx.close();
 });
+  assert.ok(whole > parts * 0.9, `"(3)" is ${whole.toFixed(1)}px wide, its three characters ${parts.toFixed(1)}px`);
+  await ctx.close();
+});
 
 test("a sample paper goes through the four steps, and Hide this page leaves nothing behind", async () => {
   const { page, w, ctx } = await open("#papers");
@@ -68,6 +71,12 @@ test("a question that asks what to do gets the fixed refusal and never reaches t
   await page.locator("#askBtn").click();
   await page.waitForFunction(() => /can’t tell you what to do/.test(document.getElementById("thread").innerText));
   assert.deepEqual(asked, [], "the advice question was not sent to the server");
+  // The hearing board's party pills once styled every .who, which left "You" grey on the navy bubble.
+  const labels = await page.evaluate(() => [...document.querySelectorAll("#thread .msg")].map((m) => {
+    const s = getComputedStyle(m.querySelector(".who"));
+    return { sameColour: s.color === getComputedStyle(m).color, border: s.borderTopStyle };
+  }));
+  assert.deepEqual(labels, [{ sameColour: true, border: "none" }, { sameColour: true, border: "none" }]);
   await page.locator("#askInput").fill("What is a continuance?");
   await page.locator("#askBtn").click();
   await page.waitForFunction(() => /\[Demo\]/.test(document.getElementById("thread").innerText), null, { timeout: 15000 });
