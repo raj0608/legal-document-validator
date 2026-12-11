@@ -53,7 +53,7 @@ The `.env` file is ignored by git, so your key is never uploaded, and the key st
 
 Want Claude instead? Put `AI_PROVIDER=anthropic` and `ANTHROPIC_API_KEY=...` in `.env` (paid).
 
-**Checking it works:** `npm test` runs the automatic checks (about 210, a few seconds, no key needed).
+**Checking it works:** `npm test` runs the automatic checks (about 320, a few seconds, no key needed).
 
 **If something goes wrong**
 
